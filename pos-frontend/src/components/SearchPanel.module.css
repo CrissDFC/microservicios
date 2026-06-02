@@ -1,0 +1,79 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.noResults {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.resultListWrapper {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.selectedProduct {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 4px;
+  flex-wrap: wrap;
+}
+
+.productName {
+  font-weight: 600;
+  flex: 1;
+  min-width: 120px;
+}
+
+.productPrice {
+  color: #059669;
+  font-weight: 500;
+}
+
+.qtyInput {
+  width: 80px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  text-align: right;
+}
+
+.qtyInput:focus {
+  border-color: #2563eb;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.addButton {
+  padding: 6px 14px;
+  background: #059669;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: #047857;
+}
+
+.qtyError {
+  width: 100%;
+  color: #dc2626;
+  font-size: 0.85rem;
+  margin: 0;
+}

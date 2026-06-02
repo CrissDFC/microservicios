@@ -1,0 +1,174 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Serverless Sales API - API Gateway + Lambda (Java 21) + DynamoDB
+Globals:
+  Function:
+    Runtime: java21
+    Timeout: 15
+    MemorySize: 512
+Resources:
+  SalesHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+        - '*'
+        AllowMethods:
+        - GET
+        - POST
+        - OPTIONS
+        AllowHeaders:
+        - Content-Type
+        - Authorization
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: DynamoDBLeastPrivilege
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:UpdateItem
+            Resource:
+            - Fn::GetAtt:
+              - ProductsTable
+              - Arn
+            - Fn::GetAtt:
+              - SalesTable
+              - Arn
+  RegisterProductFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+      SamResourceId: RegisterProductFunction
+    Properties:
+      Handler: com.salesapi.handlers.RegisterProductHandler::handleRequest
+      CodeUri: RegisterProductFunction
+      Role:
+        Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+      Environment:
+        Variables:
+          PRODUCTS_TABLE_NAME:
+            Ref: ProductsTable
+      Events:
+        ProductsApi:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: SalesHttpApi
+            Path: /products
+            Method: POST
+  RegisterSaleFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+      SamResourceId: RegisterSaleFunction
+    Properties:
+      Handler: com.salesapi.handlers.RegisterSaleHandler::handleRequest
+      CodeUri: RegisterSaleFunction
+      Role:
+        Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+      Environment:
+        Variables:
+          SALES_TABLE_NAME:
+            Ref: SalesTable
+      Events:
+        SalesApi:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: SalesHttpApi
+            Path: /sales
+            Method: POST
+  SearchProductFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+      SamResourceId: SearchProductFunction
+    Properties:
+      Handler: com.salesapi.handlers.SearchProductHandler::handleRequest
+      CodeUri: SearchProductFunction
+      Role:
+        Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+      Environment:
+        Variables:
+          PRODUCTS_TABLE_NAME:
+            Ref: ProductsTable
+      Events:
+        SearchProductsApi:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: SalesHttpApi
+            Path: /products/search
+            Method: GET
+  GetSalesFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+      SamResourceId: GetSalesFunction
+    Properties:
+      Handler: com.salesapi.handlers.GetSalesHandler::handleRequest
+      CodeUri: GetSalesFunction
+      Role:
+        Fn::GetAtt:
+        - LambdaExecutionRole
+        - Arn
+      Environment:
+        Variables:
+          SALES_TABLE_NAME:
+            Ref: SalesTable
+      Events:
+        GetSalesApi:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: SalesHttpApi
+            Path: /sales
+            Method: GET
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: productId
+        AttributeType: S
+      KeySchema:
+      - AttributeName: productId
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+  SalesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: saleId
+        AttributeType: S
+      KeySchema:
+      - AttributeName: saleId
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL of the deployed API Gateway
+    Value:
+      Fn::Sub: https://${SalesHttpApi}.execute-api.${AWS::Region}.amazonaws.com

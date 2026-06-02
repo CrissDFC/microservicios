@@ -1,0 +1,37 @@
+dev-serverless-user_accessKeys.csv
+node_modules
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# AWS / SAM
+.aws-sam/
+.aws/
+*accessKeys*.csv
+*credentials*
+*.pem
+*.key
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Local databases/cache
+.jqwik-database
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.env
+.env.*
